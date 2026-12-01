@@ -21,6 +21,7 @@ import {
 } from "lucide-react";
 import { LoanCalculatorModal } from "@/components/calculator/LoanCalculatorModal";
 import { logoutAction } from "@/actions/auth-actions";
+import { NavPendingIcon } from "./NavPendingIcon";
 
 export interface MobileNavUser {
   name: string;
@@ -177,7 +178,7 @@ export function MobileNav({ user }: { user?: MobileNavUser | null }) {
                     : "text-slate-300 hover:bg-slate-800/80 hover:text-white"
                 }`}
               >
-                <Icon className={`w-4 h-4 shrink-0 ${isActive ? "text-slate-950" : "text-amber-400"}`} />
+                <NavPendingIcon icon={Icon} className={`w-4 h-4 shrink-0 ${isActive ? "text-slate-950" : "text-amber-400"}`} />
                 <span className="flex-1 truncate">{item.name}</span>
                 {item.badge && (
                   <span
@@ -230,7 +231,7 @@ export function MobileNav({ user }: { user?: MobileNavUser | null }) {
       </div>
 
       {/* 4. Mobile Bottom Sticky Navigation Bar (md:hidden) */}
-      <nav className="fixed bottom-0 left-0 right-0 z-40 bg-white/95 backdrop-blur-md border-t border-slate-200/90 md:hidden px-2 py-1.5 flex items-center justify-around shadow-lg safe-area-bottom">
+      <nav className="fixed bottom-0 left-0 right-0 z-40 bg-white border-t border-slate-200/90 md:hidden px-2 py-1.5 flex items-center justify-around shadow-lg safe-area-bottom">
         {bottomBarItems.map((item) => {
           const isActive = pathname === item.href;
           const Icon = item.icon;
@@ -248,7 +249,7 @@ export function MobileNav({ user }: { user?: MobileNavUser | null }) {
                   isActive ? "bg-amber-100 text-amber-700" : ""
                 }`}
               >
-                <Icon className="w-4 h-4" />
+                <NavPendingIcon icon={Icon} className="w-4 h-4" />
               </div>
               <span className="text-[10px] mt-0.5 leading-tight">{item.name}</span>
             </Link>
