@@ -7,7 +7,7 @@ Esta guía describe cómo desplegar el **Sistema Nancy** a la nube para que Nanc
 ## 1. Arquitectura de Producción
 
 * **Frontend y Backend**: [Vercel](https://vercel.com) (Plan Hobby Gratuito con SSL automático HTTPS).
-* **Base de Datos**: [Supabase](https://supabase.com) (PostgreSQL en la nube `us-east-1`, ya configurada y enlazada con IPv4 Pooler).
+* **Base de Datos**: [Turso](https://turso.tech) (SQLite/libSQL en la nube). La conexión se configura con `DATABASE_URL` (`libsql://...`) y el token en la URL o en `TURSO_AUTH_TOKEN`.
 * **Notificaciones**: Enlaces directos a WhatsApp Web / Móvil (`wa.me`).
 * **Impresión**: Tickets térmicos compatibles con impresoras POS estándar (58mm y 80mm).
 
@@ -68,7 +68,7 @@ Una vez desplegado en Vercel:
 
 ## 4. Respaldos Periódicos de la Base de Datos
 
-Tu base de datos en Supabase cuenta con copias de seguridad automáticas:
-* Puedes exportar un respaldo manual en cualquier momento desde el panel de Supabase:
-  `Database -> Backups -> Download Backup`.
+Tu base de datos en Turso cuenta con restauración a un punto en el tiempo según tu plan:
+* Puedes exportar un respaldo manual con la CLI de Turso:
+  `turso db shell <nombre-de-la-base> .dump > respaldo.sql`.
 * O descargar todos los datos en formato Excel desde el módulo **Reportes & Excel** (`/reportes`).

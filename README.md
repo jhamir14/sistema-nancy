@@ -49,7 +49,7 @@ Sistema integral de gestión de **Préstamos en Efectivo**, **Créditos de Calza
 
 - **Framework**: [Next.js 16](https://nextjs.org/) (React 19, TypeScript, App Router).
 - **Estilos y UI**: [Tailwind CSS](https://tailwindcss.com/) & [Lucide Icons](https://lucide.dev/).
-- **Base de Datos & ORM**: [Prisma ORM](https://www.prisma.io/) con SQLite local (listo para migrar a PostgreSQL en producción con Supabase/Neon).
+- **Base de Datos & ORM**: [Prisma ORM](https://www.prisma.io/) con SQLite en local y [Turso](https://turso.tech/) (libSQL) en producción.
 
 ---
 
@@ -100,12 +100,14 @@ Abre en tu navegador: [http://localhost:3000](http://localhost:3000)
    git commit -m "feat: implementacion completa del Sistema Nancy"
    git push origin main
    ```
-2. **Crear Base de Datos PostgreSQL**:
-   - Regístrate en [Supabase](https://supabase.com/) o [Neon](https://neon.tech/) (ambos gratuitos).
-   - Copia la URL de conexión PostgreSQL (`postgresql://...`).
+2. **Crear la Base de Datos en Turso** (SQLite en la nube, plan gratuito):
+   - Regístrate en [Turso](https://turso.tech/) y crea una base de datos.
+   - Copia la URL (`libsql://...`) y genera un token de acceso.
+   - El esquema se mantiene con `provider = "sqlite"` (Turso es compatible con SQLite).
 3. **Conectar en Vercel**:
    - Conecta tu repositorio de GitHub en [Vercel](https://vercel.com/).
    - En las variables de entorno de Vercel añade:
-     - `DATABASE_URL` = (Tu URL de PostgreSQL de Supabase o Neon).
-   - En `prisma/schema.prisma`, cambia `provider = "sqlite"` por `provider = "postgresql"`.
+     - `DATABASE_URL` = `libsql://<tu-base>.turso.io`
+     - `TURSO_AUTH_TOKEN` = el token de Turso (o inclúyelo en la URL como `?authToken=...`).
+     - `SESSION_SECRET` = cadena aleatoria de al menos 32 caracteres.
    - Vercel compilará y desplegará la aplicación con dominio seguro HTTPS automáticamente.
