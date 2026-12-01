@@ -2,49 +2,9 @@
 
 import { prisma } from "@/lib/prisma";
 import { getCurrentSession, setSessionCookie, clearSessionCookie } from "@/lib/auth";
-import crypto from "crypto";
+import { hashPassword, verifyPassword, ensureInitialAdmin } from "@/lib/password";
 import { redirect } from "next/navigation";
 import { revalidatePath } from "next/cache";
-
-// Función de hashing criptográfico con PBKDF2
-export async function hashPassword(password: string, existingSalt?: string) {
-  const salt = existingSalt || crypto.randomBytes(16).toString("hex");
-  const hash = crypto.pbkdf2Sync(password, salt, 10000, 64, "sha512").toString("hex");
-  return { hash, salt };
-}
-
-// Función de verificación segura contra ataques de temporización
-export async function verifyPassword(password: string, hash: string, salt: string) {
-  try {
-    const check = crypto.pbkdf2Sync(password, salt, 10000, 64, "sha512").toString("hex");
-    return crypto.timingSafeEqual(Buffer.from(check, "hex"), Buffer.from(hash, "hex"));
-  } catch (e) {
-    return false;
-  }
-}
-
-// Asegurar que exista al menos el usuario Administrador (Nancy)
-export async function ensureDefaultAdmin() {
-  try {
-    const count = await prisma.user.count();
-    if (count === 0) {
-      const { hash, salt } = await hashPassword("nancy123");
-      await prisma.user.create({
-        data: {
-          username: "nancy",
-          name: "Nancy (Administradora)",
-          passwordHash: hash,
-          salt: salt,
-          role: "ADMIN",
-          isActive: true,
-        },
-      });
-      console.log("Usuario Administrador por defecto creado: nancy / nancy123");
-    }
-  } catch (error) {
-    console.error("Error al verificar o inicializar admin:", error);
-  }
-}
 
 export async function loginAction(formData: FormData) {
   try {
@@ -55,8 +15,8 @@ export async function loginAction(formData: FormData) {
       return { success: false, error: "Ingresa tu usuario y contraseña" };
     }
 
-    // Asegurar que exista admin si la base de datos está vacía
-    await ensureDefaultAdmin();
+    // Crear el primer admin solo si la base está vacía y ADMIN_INITIAL_PASSWORD está definida
+    await ensureInitialAdmin();
 
     const user = await prisma.user.findUnique({
       where: { username },

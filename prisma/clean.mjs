@@ -3,7 +3,15 @@ import crypto from "crypto";
 
 const prisma = new PrismaClient();
 
+const adminUsername = (process.env.ADMIN_INITIAL_USERNAME || "nancy").trim().toLowerCase();
+const adminPassword = process.env.ADMIN_INITIAL_PASSWORD;
+
 async function cleanDatabase() {
+  // Verificar antes de borrar nada: sin contraseña definida no se toca la base.
+  if (!adminPassword || adminPassword.length < 8) {
+    throw new Error("Define ADMIN_INITIAL_PASSWORD (mínimo 8 caracteres) antes de ejecutar este script.");
+  }
+
   console.log("Limpiando todos los datos de prueba e imaginarios...");
 
   // 1. Eliminar transacciones, pagos y movimientos
@@ -26,11 +34,11 @@ async function cleanDatabase() {
   // 5. Dejar únicamente al usuario Administrador (Nancy)
   await prisma.user.deleteMany();
   const salt = crypto.randomBytes(16).toString("hex");
-  const hash = crypto.pbkdf2Sync("admin123", salt, 10000, 64, "sha512").toString("hex");
-  
+  const hash = crypto.pbkdf2Sync(adminPassword, salt, 10000, 64, "sha512").toString("hex");
+
   await prisma.user.create({
     data: {
-      username: "admin",
+      username: adminUsername,
       name: "Nancy (Administradora)",
       passwordHash: hash,
       salt: salt,
@@ -40,7 +48,7 @@ async function cleanDatabase() {
   });
 
   console.log("SUCCESS: Base de datos limpia (0 clientes, 0 zapatillas, 0 préstamos).");
-  console.log("ADMIN: Usuario admin / admin123 listo.");
+  console.log(`ADMIN: Usuario ${adminUsername} listo (contraseña tomada de ADMIN_INITIAL_PASSWORD).`);
 }
 
 cleanDatabase()

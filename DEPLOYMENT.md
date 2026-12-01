@@ -29,17 +29,23 @@ git push origin main
 2. Haz clic en el botón **"Add New..."** -> **"Project"**.
 3. Selecciona tu repositorio: `sistema-nancy`.
 
-### Paso 3: Configurar la Variable de Entorno
+### Paso 3: Configurar las Variables de Entorno
 En la pantalla de configuración de Vercel, despliega la sección **"Environment Variables"** y añade:
 
-* **Key / Nombre:**
-  ```text
-  DATABASE_URL
-  ```
-* **Value / Valor:**
-  ```text
-  postgresql://postgres.sbumtnolyedviotebhqr:Nancyprestamos2026@aws-0-us-east-1.pooler.supabase.com:5432/postgres
-  ```
+| Nombre | Valor |
+| --- | --- |
+| `DATABASE_URL` | La URL de conexión de tu base de datos (cópiala del panel de tu proveedor). |
+| `SESSION_SECRET` | Una cadena aleatoria de al menos 32 caracteres (ver abajo). **Obligatoria**: sin ella la app no arranca en producción. |
+| `ADMIN_INITIAL_USERNAME` | *(Opcional)* Usuario del primer administrador. Por defecto `nancy`. |
+| `ADMIN_INITIAL_PASSWORD` | Contraseña del primer administrador (mínimo 8 caracteres). Solo se usa si la base de datos no tiene usuarios. |
+
+Para generar `SESSION_SECRET`:
+
+```bash
+node -e "console.log(require('crypto').randomBytes(48).toString('base64url'))"
+```
+
+> ⚠️ **Nunca escribas contraseñas ni URLs de conexión con credenciales en archivos del repositorio.** Configúralas solo como variables de entorno en Vercel o en tu `.env` local (que está ignorado por git).
 
 ### Paso 4: Desplegar
 Haz clic en **"Deploy"**. Vercel se encargará automáticamente de:

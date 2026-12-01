@@ -72,6 +72,17 @@ npx prisma db push
 npm run seed
 ```
 
+### Variables de entorno (`.env`)
+```bash
+DATABASE_URL="file:./dev.db"
+# Obligatoria en producción (mínimo 32 caracteres aleatorios)
+SESSION_SECRET="..."
+# Primer administrador: se crea solo si la tabla de usuarios está vacía
+ADMIN_INITIAL_USERNAME="nancy"
+ADMIN_INITIAL_PASSWORD="..."
+```
+No existe ninguna contraseña por defecto: si la base no tiene usuarios y `ADMIN_INITIAL_PASSWORD` no está definida, nadie podrá iniciar sesión.
+
 ### 3. Iniciar el Servidor de Desarrollo
 ```bash
 npm run dev

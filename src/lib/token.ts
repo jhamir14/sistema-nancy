@@ -7,7 +7,18 @@ export interface SessionPayload {
 }
 
 export const SESSION_COOKIE_NAME = "nancy_session";
-const SESSION_SECRET = process.env.SESSION_SECRET || "sistema-nancy-clave-secreta-2026-super-segura-peru";
+const DEV_ONLY_SECRET = "dev-only-secret-no-usar-en-produccion";
+
+// La clave de firma debe venir del entorno. En producción no hay valor por defecto:
+// si falta, se lanza un error en vez de firmar sesiones con una clave conocida.
+function getSessionSecret(): string {
+  const secret = process.env.SESSION_SECRET;
+  if (secret && secret.length >= 32) return secret;
+  if (process.env.NODE_ENV !== "production") return secret || DEV_ONLY_SECRET;
+  throw new Error(
+    "SESSION_SECRET no está configurada o tiene menos de 32 caracteres. Defínela en las variables de entorno."
+  );
+}
 
 // Helper universal Base64URL
 function base64UrlEncode(str: string): string {
@@ -61,7 +72,7 @@ export async function signToken(payload: SessionPayload): Promise<string> {
 
   const key = await crypto.subtle.importKey(
     "raw",
-    enc.encode(SESSION_SECRET),
+    enc.encode(getSessionSecret()),
     { name: "HMAC", hash: "SHA-256" },
     false,
     ["sign"]
@@ -75,6 +86,8 @@ export async function signToken(payload: SessionPayload): Promise<string> {
 
 // Verificar token
 export async function verifyToken(token: string): Promise<SessionPayload | null> {
+  // Fuera del try: una configuración faltante debe fallar visiblemente, no como "sesión inválida".
+  const secret = getSessionSecret();
   try {
     const parts = token.split(".");
     if (parts.length !== 2) return null;
@@ -84,7 +97,7 @@ export async function verifyToken(token: string): Promise<SessionPayload | null>
 
     const key = await crypto.subtle.importKey(
       "raw",
-      enc.encode(SESSION_SECRET),
+      enc.encode(secret),
       { name: "HMAC", hash: "SHA-256" },
       false,
       ["verify"]
