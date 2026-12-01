@@ -3,6 +3,7 @@
 import { useState } from "react";
 import { createShoe, CreateShoeInput, VariantInput } from "@/actions/shoe-actions";
 import { Plus, X, Trash2, Loader2, Footprints, DollarSign } from "lucide-react";
+import { ShoeImageField } from "./ShoeImageField";
 
 export function NewShoeModal({ onCreated }: { onCreated?: () => void }) {
   const [isOpen, setIsOpen] = useState(false);
@@ -194,16 +195,7 @@ export function NewShoeModal({ onCreated }: { onCreated?: () => void }) {
 
               {/* Imagen / Foto de la Zapatilla */}
               <div>
-                <label className="block font-semibold text-slate-700 mb-1">
-                  Foto del Modelo (URL de imagen - Opcional)
-                </label>
-                <input
-                  type="url"
-                  placeholder="https://images.unsplash.com/... o enlace de foto"
-                  value={imageUrl}
-                  onChange={(e) => setImageUrl(e.target.value)}
-                  className="w-full p-2.5 rounded-xl border border-slate-200 focus:outline-none focus:ring-2 focus:ring-amber-500 text-xs font-mono"
-                />
+                <ShoeImageField value={imageUrl} onChange={setImageUrl} />
                 <div className="flex flex-wrap gap-1.5 mt-1.5 text-[10px]">
                   <span className="text-slate-400 self-center">Presets:</span>
                   <button
@@ -240,20 +232,6 @@ export function NewShoeModal({ onCreated }: { onCreated?: () => void }) {
                     Adidas Forum
                   </button>
                 </div>
-
-                {/* Vista previa en vivo de la foto */}
-                {imageUrl && (
-                  <div className="mt-2.5 relative w-full h-32 rounded-xl overflow-hidden border border-slate-200 bg-slate-100">
-                    <img
-                      src={imageUrl}
-                      alt="Vista previa"
-                      className="w-full h-full object-cover"
-                    />
-                    <span className="absolute bottom-1.5 right-2 px-2 py-0.5 rounded bg-slate-900/70 text-[9px] font-bold text-white">
-                      Vista Previa
-                    </span>
-                  </div>
-                )}
               </div>
 
               {/* Variantes de Tallas y Stock */}

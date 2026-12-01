@@ -3,6 +3,7 @@
 import { useState } from "react";
 import { updateShoe } from "@/actions/shoe-actions";
 import { Edit2, X, Loader2 } from "lucide-react";
+import { ShoeImageField } from "./ShoeImageField";
 
 interface ShoeData {
   id: string;
@@ -41,7 +42,7 @@ export function EditShoeModal({ shoe }: { shoe: ShoeData }) {
       model,
       category,
       gender,
-      imageUrl: imageUrl.trim() || undefined,
+      imageUrl: imageUrl.trim(), // "" quita la foto (el servidor lo guarda como null)
       cashPrice: Number(cashPrice),
     });
 
@@ -158,32 +159,7 @@ export function EditShoeModal({ shoe }: { shoe: ShoeData }) {
               </div>
 
               {/* Foto / Imagen de la Zapatilla */}
-              <div>
-                <label className="block font-semibold text-slate-700 mb-1">
-                  Foto del Modelo (URL de imagen)
-                </label>
-                <input
-                  type="url"
-                  placeholder="https://..."
-                  value={imageUrl}
-                  onChange={(e) => setImageUrl(e.target.value)}
-                  className="w-full p-2.5 rounded-xl border border-slate-200 text-xs font-mono"
-                />
-
-                {/* Vista previa en vivo de la foto */}
-                {imageUrl && (
-                  <div className="mt-2.5 relative w-full h-32 rounded-xl overflow-hidden border border-slate-200 bg-slate-100">
-                    <img
-                      src={imageUrl}
-                      alt="Vista previa"
-                      className="w-full h-full object-cover"
-                    />
-                    <span className="absolute bottom-1.5 right-2 px-2 py-0.5 rounded bg-slate-900/70 text-[9px] font-bold text-white">
-                      Vista Previa
-                    </span>
-                  </div>
-                )}
-              </div>
+              <ShoeImageField value={imageUrl} onChange={setImageUrl} label="Foto del Modelo" />
 
               <div className="pt-3 border-t border-slate-100 flex items-center justify-end gap-2">
                 <button
