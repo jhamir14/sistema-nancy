@@ -24,18 +24,47 @@ export interface CreateShoeCreditInput {
 export async function getShoeCredits() {
   try {
     return await prisma.shoeCredit.findMany({
-      include: {
-        customer: true,
+      select: {
+        id: true,
+        creditCode: true,
+        status: true,
+        startDate: true,
+        downPayment: true,
+        financedAmount: true,
+        frequency: true,
+        installmentsCount: true,
+        customer: {
+          select: {
+            id: true,
+            firstName: true,
+            lastName: true,
+            documentNumber: true,
+            phone: true,
+          },
+        },
         items: {
-          include: {
+          select: {
+            id: true,
+            quantity: true,
             shoeVariant: {
-              include: { shoe: true },
+              select: {
+                size: true,
+                shoe: {
+                  select: {
+                    brand: true,
+                    model: true,
+                  },
+                },
+              },
             },
           },
         },
         installments: {
-          include: { payments: true },
-          orderBy: { installmentNumber: "asc" },
+          select: {
+            id: true,
+            paidAmount: true,
+            status: true,
+          },
         },
       },
       orderBy: { createdAt: "desc" },

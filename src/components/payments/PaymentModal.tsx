@@ -179,8 +179,8 @@ export function PaymentModal({
                       customer.phone,
                       `Hola ${customer.firstName}, confirmamos su pago de ${formatCurrency(
                         completedPayment.amount
-                      )} para la cuota #${installment.installmentNumber} (${code}). Recibo: ${
-                        completedPayment.receiptNumber
+                      )} para la cuota #${installment.installmentNumber} de ${
+                        isLoan ? "su préstamo" : "su crédito de zapatillas"
                       }. ¡Muchas gracias!`
                     )}
                     target="_blank"

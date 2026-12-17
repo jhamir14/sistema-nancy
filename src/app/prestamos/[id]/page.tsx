@@ -135,7 +135,7 @@ export default async function LoanDetailPage({
                 <a
                   href={generateWhatsAppUrl(
                     loan.customer.phone,
-                    `Hola ${loan.customer.firstName}, le saludamos de Nancy Calzado respecto a su préstamo ${loan.loanCode}.`
+                    `Hola ${loan.customer.firstName}, le saludamos de Nancy Calzado respecto a su préstamo.`
                   )}
                   target="_blank"
                   rel="noopener noreferrer"

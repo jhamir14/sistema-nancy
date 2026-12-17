@@ -2,7 +2,6 @@
 
 import { prisma } from "@/lib/prisma";
 import { revalidatePath } from "next/cache";
-import { syncMonthlyLoanInterests } from "./loan-actions";
 
 export interface CreateManualTransactionInput {
   type: "INCOME" | "EXPENSE";
@@ -234,8 +233,6 @@ export async function getExportData(type: "customers_debt" | "inventory" | "paym
 
 export async function getDailyDueInstallments(targetDateStr?: string) {
   try {
-    await syncMonthlyLoanInterests();
-
     const baseDate = targetDateStr ? new Date(targetDateStr) : new Date();
     const startOfDay = new Date(baseDate.getFullYear(), baseDate.getMonth(), baseDate.getDate());
     const endOfDay = new Date(baseDate.getFullYear(), baseDate.getMonth(), baseDate.getDate(), 23, 59, 59, 999);
@@ -301,7 +298,9 @@ export async function getDailyDueInstallments(targetDateStr?: string) {
       const waText = encodeURIComponent(
         `Hola ${customer?.firstName || ""}, te saluda Nancy. Te recuerdo cordialmente que ${
           isToday ? "hoy" : "tienes pendiente"
-        } tu cuota #${inst.installmentNumber} de S/ ${remainingAmount.toFixed(2)} por concepto de ${itemDescription} (${code}). Quedo atenta para coordinar tu pago. ¡Muchas gracias!`
+        } tu cuota #${inst.installmentNumber} de ${
+          isLoan ? "tu préstamo" : itemDescription
+        } por un monto de S/ ${remainingAmount.toFixed(2)}. Quedo atenta para coordinar tu pago. ¡Muchas gracias!`
       );
 
       return {

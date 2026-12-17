@@ -28,7 +28,19 @@ export async function getCustomers(search?: string) {
 
     const customers = await prisma.customer.findMany({
       where: whereClause,
-      include: {
+      select: {
+        id: true,
+        documentType: true,
+        documentNumber: true,
+        firstName: true,
+        lastName: true,
+        phone: true,
+        phoneSecondary: true,
+        address: true,
+        guarantorName: true,
+        guarantorPhone: true,
+        creditScore: true,
+        status: true,
         loans: {
           select: {
             id: true,

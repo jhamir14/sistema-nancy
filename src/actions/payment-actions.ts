@@ -2,7 +2,6 @@
 
 import { prisma } from "@/lib/prisma";
 import { revalidatePath } from "next/cache";
-import { syncMonthlyLoanInterests } from "./loan-actions";
 
 export interface RegisterPaymentInput {
   installmentId: string;
@@ -136,18 +135,42 @@ export async function registerPayment(data: RegisterPaymentInput) {
 
 export async function getUpcomingInstallments() {
   try {
-    await syncMonthlyLoanInterests();
-
     return await prisma.installment.findMany({
       where: {
         status: { in: ["PENDING", "PARTIAL", "OVERDUE"] },
       },
-      include: {
-        loan: { include: { customer: true } },
+      select: {
+        id: true,
+        installmentNumber: true,
+        dueDate: true,
+        expectedAmount: true,
+        paidAmount: true,
+        penaltyAmount: true,
+        status: true,
+        loan: {
+          select: {
+            loanCode: true,
+            customer: {
+              select: {
+                firstName: true,
+                lastName: true,
+                documentNumber: true,
+                phone: true,
+              },
+            },
+          },
+        },
         shoeCredit: {
-          include: {
-            customer: true,
-            items: { include: { shoeVariant: { include: { shoe: true } } } },
+          select: {
+            creditCode: true,
+            customer: {
+              select: {
+                firstName: true,
+                lastName: true,
+                documentNumber: true,
+                phone: true,
+              },
+            },
           },
         },
       },

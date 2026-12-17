@@ -68,6 +68,9 @@ model ShoeVariant {
   updatedAt     DateTime        @updatedAt
 
   creditItems   ShoeCreditItem[]
+
+  @@index([shoeId])
+  @@index([stock])
 }
 
 // 4. Préstamos de Dinero en Efectivo
@@ -92,6 +95,9 @@ model Loan {
   updatedAt          DateTime      @updatedAt
 
   installments       Installment[]
+
+  @@index([customerId])
+  @@index([status, disbursementDate])
 }
 
 // 5. Créditos de Zapatillas (Ventas a Plazos)
@@ -115,6 +121,9 @@ model ShoeCredit {
 
   items             ShoeCreditItem[]
   installments      Installment[]
+
+  @@index([customerId])
+  @@index([status])
 }
 
 // 6. Detalle de pares entregados en un Crédito de Calzado
@@ -127,6 +136,9 @@ model ShoeCreditItem {
   quantity        Int          @default(1)
   unitCost        Float        // Costo del par al momento del crédito (para calcular ganancia neta)
   unitCreditPrice Float        // Precio de venta financiado aplicado
+
+  @@index([shoeCreditId])
+  @@index([shoeVariantId])
 }
 
 // 7. Cuotas de Pago (Amortización)
@@ -147,6 +159,11 @@ model Installment {
   updatedAt         DateTime     @updatedAt
 
   payments          Payment[]
+
+  @@index([loanId])
+  @@index([shoeCreditId])
+  @@index([status, dueDate])
+  @@index([dueDate])
 }
 
 // 8. Registro de Pagos / Abonos de Caja
@@ -164,6 +181,10 @@ model Payment {
   paymentDate   DateTime     @default(now())
   notes         String?
   createdAt     DateTime     @default(now())
+
+  @@index([installmentId])
+  @@index([customerId])
+  @@index([paymentDate])
 }
 
 // 9. Movimientos de Caja General (Flujo de Efectivo)
@@ -176,6 +197,8 @@ model CashTransaction {
   referenceId  String?  // ID de préstamo, crédito o recibo asociado
   registeredBy String   @default("Administrador")
   createdAt    DateTime @default(now())
+
+  @@index([createdAt])
 }
 
 // 10. Usuarios del Sistema y Control de Acceso (Autenticación)

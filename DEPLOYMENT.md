@@ -38,14 +38,22 @@ En la pantalla de configuración de Vercel, despliega la sección **"Environment
 | `SESSION_SECRET` | Una cadena aleatoria de al menos 32 caracteres (ver abajo). **Obligatoria**: sin ella la app no arranca en producción. |
 | `ADMIN_INITIAL_USERNAME` | *(Opcional)* Usuario del primer administrador. Por defecto `nancy`. |
 | `ADMIN_INITIAL_PASSWORD` | Contraseña del primer administrador (mínimo 8 caracteres). Solo se usa si la base de datos no tiene usuarios. |
+| `CRON_SECRET` | Una cadena aleatoria de al menos 16 caracteres. **Obligatoria** para la tarea diaria que genera el interés mensual de los préstamos (ver abajo). |
 
-Para generar `SESSION_SECRET`:
+Para generar `SESSION_SECRET` o `CRON_SECRET`:
 
 ```bash
 node -e "console.log(require('crypto').randomBytes(48).toString('base64url'))"
 ```
 
 > ⚠️ **Nunca escribas contraseñas ni URLs de conexión con credenciales en archivos del repositorio.** Configúralas solo como variables de entorno en Vercel o en tu `.env` local (que está ignorado por git).
+
+#### Tarea diaria de intereses mensuales
+El interés mensual de los préstamos (cada 30 días) lo genera una tarea programada de Vercel
+(`schedules` en `vercel.json`) que corre todos los días a las 00:05 UTC (19:05 en Lima) y llama a
+`/api/cron/intereses-mensuales`. Vercel envía `CRON_SECRET` en la cabecera `Authorization`; sin esa
+variable la tarea responde 401 y **no se generan intereses**. Puedes ver sus ejecuciones o lanzarla a
+mano desde el proyecto en Vercel → **Schedules** → **Run Schedule**.
 
 ### Paso 4: Desplegar
 Haz clic en **"Deploy"**. Vercel se encargará automáticamente de:

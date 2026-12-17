@@ -268,7 +268,7 @@ export default async function DashboardPage() {
                 const code = inst.loan?.loanCode || inst.shoeCredit?.creditCode;
                 const frequency = inst.loan?.frequency || inst.shoeCredit?.frequency;
 
-                const waMessage = `Hola ${customer.firstName}, le recordamos desde Nancy Calzado que su cuota #${inst.installmentNumber} de ${typeLabel} (${code}) vence el ${formatDate(inst.dueDate)} por un monto de ${formatCurrency(pendingAmount)}. ¡Muchas gracias!`;
+                const waMessage = `Hola ${customer.firstName}, le recordamos desde Nancy Calzado que su cuota #${inst.installmentNumber} de ${isLoan ? "su préstamo" : "su crédito de zapatillas"} vence el ${formatDate(inst.dueDate)} por un monto de ${formatCurrency(pendingAmount)}. ¡Muchas gracias!`;
 
                 return (
                   <div key={inst.id} className="py-3.5 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
@@ -284,7 +284,7 @@ export default async function DashboardPage() {
                       <p className="text-xs text-slate-500 mt-0.5">
                         Cuota #{inst.installmentNumber} • Vence:{" "}
                         <strong className="text-slate-700">{formatDate(inst.dueDate)}</strong> • Frecuencia:{" "}
-                        {frequency === "WEEKLY" ? "Semanal" : "Mensual"}
+                        {frequency === "WEEKLY" ? "Semanal" : frequency === "BIWEEKLY" ? "Quincenal" : "Mensual"}
                       </p>
                     </div>
 

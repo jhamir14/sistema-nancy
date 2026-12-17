@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { MessageCircle, X, Copy, Check, Send, Sparkles, AlertTriangle, PartyPopper, Clock } from "lucide-react";
 import { formatCurrency, formatDate, generateWhatsAppUrl } from "@/lib/utils";
 
@@ -30,6 +30,11 @@ export function WhatsAppMessageModal({
   const [customText, setCustomText] = useState<string>("");
   const [copied, setCopied] = useState(false);
 
+  useEffect(() => {
+    setTemplateType("PREVENTIVE");
+    setCustomText("");
+  }, [data]);
+
   if (!isOpen || !data) return null;
 
   const formattedDueDate = data.dueDate ? formatDate(data.dueDate) : "pronto";
@@ -39,7 +44,7 @@ export function WhatsAppMessageModal({
   const templates = {
     PREVENTIVE: `👋 Hola *${data.customerName}*, te saludamos de *Sistema Nancy (Préstamos & Calzado)*.
 
-Te recordamos cordialmente que tu cuota #${data.installmentNumber || 1} de tu ${opLabel} (*${data.operationCode}*) vence el próximo *${formattedDueDate}* por un monto de *${formattedAmount}*.
+Te recordamos cordialmente que tu cuota #${data.installmentNumber || 1} de tu ${opLabel} vence el próximo *${formattedDueDate}* por un monto de *${formattedAmount}*.
 
 💳 *Medios de pago disponibles:*
 • Efectivo en caja
@@ -50,7 +55,7 @@ Te recordamos cordialmente que tu cuota #${data.installmentNumber || 1} de tu ${
 
     OVERDUE: `⚠️ *AVISO DE CUOTA VENCIDA - SISTEMA NANCY*
 
-Estimado(a) *${data.customerName}*, le escribimos para recordarle que su cuota #${data.installmentNumber || 1} de su ${opLabel} (*${data.operationCode}*) por el monto de *${formattedAmount}* se encuentra *VENCIDA*.
+Estimado(a) *${data.customerName}*, le escribimos para recordarle que su cuota #${data.installmentNumber || 1} de su ${opLabel} por el monto de *${formattedAmount}* se encuentra *VENCIDA*.
 
 📅 Venció el: *${formattedDueDate}* ${
       data.overdueDays && data.overdueDays > 0 ? `(${data.overdueDays} días de retraso)` : ""
@@ -62,7 +67,7 @@ Le solicitamos por favor regularizar su pago el día de hoy para mantener una ex
 
     LIQUIDATED: `🎉 *¡FELICITACIONES ${data.customerName.toUpperCase()}!*
 
-Nos alegra informarte que tu ${opLabel} (*${data.operationCode}*) ha sido *CANCELADO Y LIQUIDADO EN SU TOTALIDAD*.
+Nos alegra informarte que tu ${opLabel} ha sido *CANCELADO Y LIQUIDADO EN SU TOTALIDAD*.
 
 Agradecemos profundamente tu puntualidad, honestidad y confianza en nosotros. 🙌
 🌟 ¡Tu línea de crédito queda abierta y renovada con trato preferencial para tu próximo préstamo o calzado deportivo! 👟💰`,
@@ -71,7 +76,7 @@ Agradecemos profundamente tu puntualidad, honestidad y confianza en nosotros. �
 
 Hola *${data.customerName}*, te compartimos el resumen actualizado de tu cuenta:
 
-🔖 *Operación:* ${data.operationCode} (${opLabel})
+🔖 *Concepto:* ${opLabel === "préstamo en efectivo" ? "Préstamo en Efectivo" : "Crédito de Zapatillas"}
 ${data.itemName ? `👟 *Detalle:* ${data.itemName}\n` : ""}💰 *Saldo Pendiente Total:* ${formatCurrency(data.totalPendingBalance || data.amountDue || 0)}
 📅 *Próximo Vencimiento:* ${formattedDueDate}
 💵 *Monto de Cuota:* ${formattedAmount}

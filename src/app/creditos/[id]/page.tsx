@@ -173,7 +173,7 @@ export default async function ShoeCreditDetailPage({
                   <a
                     href={generateWhatsAppUrl(
                       credit.customer.phone,
-                      `Hola ${credit.customer.firstName}, le saludamos de Nancy Calzado respecto a su crédito ${credit.creditCode}.`
+                      `Hola ${credit.customer.firstName}, le saludamos de Nancy Calzado respecto a su crédito de zapatillas.`
                     )}
                     target="_blank"
                     rel="noopener noreferrer"

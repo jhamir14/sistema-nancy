@@ -78,7 +78,8 @@ export function AmortizationTable({
 
               const isPaid = inst.status === "PAID";
 
-              const waMessage = `Hola ${contractInfo.customer.firstName}, le recordamos desde Nancy Calzado que su cuota #${inst.installmentNumber} (${contractInfo.code}) vence el ${formatDate(inst.dueDate)} por un monto de ${formatCurrency(remaining)}. ¡Muchas gracias!`;
+              const opLabel = contractInfo.type === "LOAN" ? "su préstamo" : "su crédito de zapatillas";
+              const waMessage = `Hola ${contractInfo.customer.firstName}, le recordamos desde Nancy Calzado que su cuota #${inst.installmentNumber} de ${opLabel} vence el ${formatDate(inst.dueDate)} por un monto de ${formatCurrency(remaining)}. ¡Muchas gracias!`;
 
               return (
                 <tr key={inst.id} className="hover:bg-slate-50/80 transition">

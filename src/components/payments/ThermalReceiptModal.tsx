@@ -81,7 +81,7 @@ Hola *${receipt.customer.firstName}*, adjuntamos el detalle de su pago:
 💳 *Medio:* ${paymentMethodLabel(receipt.paymentMethod)} ${
     receipt.referenceCode ? `(Ref: ${receipt.referenceCode})` : ""
   }
-🔖 *Operación:* ${receipt.operation.code} (Cuota #${receipt.operation.installmentNumber})
+🔖 *Concepto:* ${receipt.operation.type === "LOAN" ? "Préstamo en Efectivo" : "Crédito de Zapatillas"} (Cuota #${receipt.operation.installmentNumber})
 ${receipt.operation.itemDetails ? `👟 *Detalle:* ${receipt.operation.itemDetails}\n` : ""}${
     isFullyPaid
       ? `🎉 *¡Felicidades! Esta operación ha sido LIQUIDADA en su totalidad.*`
