@@ -48,7 +48,6 @@ export function NewShoeCreditModal({
   const [frequency, setFrequency] = useState<PaymentFrequency>("WEEKLY");
   const [installmentsCount, setInstallmentsCount] = useState<number | "">(4);
   const [startDate, setStartDate] = useState(new Date().toISOString().split("T")[0]);
-  const [notes, setNotes] = useState("");
 
   const qty = Number(quantity) || 1;
   const currentVariant = variants.find((v) => v.id === selectedVariantId);
@@ -94,7 +93,6 @@ export function NewShoeCreditModal({
       frequency,
       installmentsCount: Number(installmentsCount),
       startDate,
-      notes: notes.trim() || undefined,
     });
 
     setIsLoading(false);
@@ -103,7 +101,6 @@ export function NewShoeCreditModal({
       setIsOpen(false);
       setDownPayment("");
       setInterestRate(0);
-      setNotes("");
     } else {
       setError(res.error || "No se pudo registrar el crédito de calzado");
     }
@@ -345,18 +342,6 @@ export function NewShoeCreditModal({
                     </strong>
                   </div>
                 </div>
-              </div>
-
-              {/* Notas */}
-              <div>
-                <label className="block font-semibold text-slate-700 mb-1">Notas / Observaciones</label>
-                <textarea
-                  rows={2}
-                  value={notes}
-                  onChange={(e) => setNotes(e.target.value)}
-                  placeholder="Ej. Entregado con pasadores extra, cliente paga los fines de mes..."
-                  className="w-full p-2.5 rounded-xl border border-slate-200 focus:ring-2 focus:ring-amber-500 text-slate-800 text-xs"
-                />
               </div>
 
               {/* Botones de acción */}

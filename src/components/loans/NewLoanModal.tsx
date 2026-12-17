@@ -2,9 +2,9 @@
 
 import { useState } from "react";
 import { createLoan, CreateLoanInput } from "@/actions/loan-actions";
-import { formatCurrency } from "@/lib/utils";
+import { formatCurrency, calculateScheduledMonths } from "@/lib/utils";
 import { PaymentFrequency } from "@/lib/types";
-import { Banknote, X, Loader2 } from "lucide-react";
+import { Banknote, X, Loader2, RefreshCw } from "lucide-react";
 
 interface CustomerOption {
   id: string;
@@ -27,18 +27,18 @@ export function NewLoanModal({
 
   const [customerId, setCustomerId] = useState(preselectedCustomerId || (customers[0]?.id || ""));
   const [principalAmount, setPrincipalAmount] = useState<number | "">("");
-  const [interestRate, setInterestRate] = useState<number | "">(15); // 15% por defecto
+  const [interestRate, setInterestRate] = useState<number | "">(15); // 15% mensual por defecto
   const [frequency, setFrequency] = useState<PaymentFrequency>("WEEKLY");
   const [installmentsCount, setInstallmentsCount] = useState<number | "">(4);
   const [startDate, setStartDate] = useState(new Date().toISOString().split("T")[0]);
-  const [collateral, setCollateral] = useState("");
-  const [notes, setNotes] = useState("");
 
   const principal = Number(principalAmount) || 0;
   const rate = Number(interestRate) || 0;
-  const totalInterest = (principal * rate) / 100;
-  const totalAmount = principal + totalInterest;
   const numInstallments = Number(installmentsCount) || 1;
+  const scheduledMonths = calculateScheduledMonths(numInstallments, frequency);
+  const monthlyInterest = (principal * rate) / 100;
+  const totalInterest = monthlyInterest * scheduledMonths;
+  const totalAmount = principal + totalInterest;
   const amountPerInstallment = numInstallments > 0 ? (totalAmount / numInstallments).toFixed(2) : "0.00";
 
   const handleSubmit = async (e: React.FormEvent) => {
@@ -66,8 +66,6 @@ export function NewLoanModal({
       frequency,
       installmentsCount: Number(installmentsCount),
       startDate,
-      collateral: collateral || undefined,
-      notes: notes || undefined,
     };
 
     const res = await createLoan(inputData);
@@ -76,8 +74,6 @@ export function NewLoanModal({
     if (res.success) {
       setIsOpen(false);
       setPrincipalAmount("");
-      setCollateral("");
-      setNotes("");
     } else {
       setError(res.error || "No se pudo registrar el préstamo");
     }
@@ -104,7 +100,7 @@ export function NewLoanModal({
                   <span>Nuevo Préstamo en Efectivo</span>
                 </h3>
                 <p className="text-xs text-slate-500">
-                  Desembolso con amortización en cuotas Semanales, Quincenales o Mensuales
+                  Desembolso con tasa de interés mensual renovable cada 30 días
                 </p>
               </div>
               <button
@@ -140,7 +136,7 @@ export function NewLoanModal({
                 </select>
               </div>
 
-              {/* Capital e Interés */}
+              {/* Capital e Interés Mensual */}
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 <div>
                   <label className="block font-semibold text-slate-700 mb-1">
@@ -161,7 +157,7 @@ export function NewLoanModal({
 
                 <div>
                   <label className="block font-semibold text-slate-700 mb-1">
-                    Tasa de Interés (%) *
+                    Tasa de Interés Mensual (%) *
                   </label>
                   <div className="flex gap-2">
                     <input
@@ -186,6 +182,10 @@ export function NewLoanModal({
                       ))}
                     </div>
                   </div>
+                  <p className="text-[10px] text-amber-700 font-medium mt-0.5 flex items-center gap-1">
+                    <RefreshCw className="w-3 h-3 shrink-0" />
+                    <span>Se genera automáticamente cada 30 días</span>
+                  </p>
                 </div>
               </div>
 
@@ -272,25 +272,16 @@ export function NewLoanModal({
                   </div>
                 </div>
 
-                {/* Prenda o Garantía */}
-                <div>
-                  <label className="block font-semibold text-slate-700 mb-1">
-                    Prenda o Garantía Física (Opcional)
-                  </label>
-                  <input
-                    type="text"
-                    value={collateral}
-                    onChange={(e) => setCollateral(e.target.value)}
-                    placeholder="Ej. Deja en custodia zapatillas Jordan 4 Retro talla 41"
-                    className="w-full p-2.5 rounded-lg border border-slate-200 bg-white focus:ring-2 focus:ring-amber-500"
-                  />
-                </div>
-
                 {/* Resumen Financiero en Vivo */}
-                <div className="mt-3 p-3 rounded-lg bg-white border border-slate-200 flex items-center justify-between">
+                <div className="mt-3 p-3 rounded-lg bg-white border border-slate-200 flex items-center justify-between gap-2">
                   <div>
-                    <span className="text-[11px] text-slate-500 block">Total Interés:</span>
+                    <span className="text-[11px] text-slate-500 block">
+                      Interés ({scheduledMonths} {scheduledMonths === 1 ? "mes" : "meses"}):
+                    </span>
                     <strong className="text-emerald-600 text-sm">{formatCurrency(totalInterest)}</strong>
+                    <span className="text-[10px] text-slate-400 block">
+                      {formatCurrency(monthlyInterest)} / mes
+                    </span>
                   </div>
                   <div>
                     <span className="text-[11px] text-slate-500 block">Total a Retornar:</span>
@@ -298,7 +289,7 @@ export function NewLoanModal({
                   </div>
                   <div className="text-right">
                     <span className="text-[11px] text-amber-700 font-bold block">
-                      {installmentsCount} cuotas de:
+                      {installmentsCount || 0} cuotas de:
                     </span>
                     <strong className="text-amber-600 text-base font-black">
                       {formatCurrency(Number(amountPerInstallment))}

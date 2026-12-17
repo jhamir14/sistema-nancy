@@ -3,8 +3,8 @@ import { getLoans } from "@/actions/loan-actions";
 export const dynamic = "force-dynamic";
 import { getCustomers } from "@/actions/customer-actions";
 import { NewLoanModal } from "@/components/loans/NewLoanModal";
-import { formatCurrency, formatDate } from "@/lib/utils";
-import { Banknote, User, ShieldCheck, CheckCircle2 } from "lucide-react";
+import { formatCurrency, formatDate, getFrequencyLabel } from "@/lib/utils";
+import { Banknote, User } from "lucide-react";
 import Link from "next/link";
 
 export default async function PrestamosPage() {
@@ -24,7 +24,7 @@ export default async function PrestamosPage() {
             <span>Préstamos en Efectivo</span>
           </h2>
           <p className="text-xs text-slate-500 mt-1">
-            Gestión de capital prestado, intereses pactados y cronograma de cuotas Semanales o Mensuales.
+            Gestión de capital prestado, tasa de interés mensual (cada 30 días) y cuotas Semanales, Quincenales o Mensuales.
           </p>
         </div>
 
@@ -109,36 +109,32 @@ export default async function PrestamosPage() {
                   <div className="flex items-center gap-2 text-sm font-bold text-slate-900">
                     <User className="w-4 h-4 text-slate-400" />
                     <span>
-                      {l.customer.firstName} {l.customer.lastName} ({l.customer.documentNumber})
+                      {l.customer.firstName} {l.customer.lastName}
+                      {l.customer.documentNumber ? ` (${l.customer.documentNumber})` : ""}
                     </span>
                     <span className="text-xs font-normal text-slate-500">• Tel: {l.customer.phone}</span>
                   </div>
-
-                  {l.collateral && (
-                    <div className="flex items-center gap-1.5 text-xs text-amber-800 bg-amber-50 border border-amber-200 px-2.5 py-1 rounded-lg w-fit">
-                      <ShieldCheck className="w-4 h-4 text-amber-600 shrink-0" />
-                      <span>Prenda / Garantía: <strong>{l.collateral}</strong></span>
-                    </div>
-                  )}
                 </div>
 
                 {/* Right Info: Financial Summary & Actions */}
                 <div className="flex flex-wrap items-center gap-6 border-t md:border-t-0 pt-4 md:pt-0 border-slate-100 shrink-0">
                   <div className="text-left md:text-right">
-                    <span className="text-[11px] text-slate-400 block">Capital + Interés ({l.interestRate}%)</span>
+                    <span className="text-[11px] text-slate-400 block">
+                      Capital + Interés ({l.interestRate}% mensual)
+                    </span>
                     <span className="font-bold text-sm text-slate-900">
                       {formatCurrency(l.totalAmount)}
                     </span>
                     <span className="text-[10px] text-emerald-600 block">
-                      Ganancia: {formatCurrency(l.totalInterest)}
+                      Interés acumulado: {formatCurrency(l.totalInterest)} ({l.interestCyclesApplied}{" "}
+                      {l.interestCyclesApplied === 1 ? "mes" : "meses"})
                     </span>
                   </div>
 
                   <div className="text-left md:text-right">
                     <span className="text-[11px] text-slate-400 block">Progreso de Cuotas</span>
                     <span className="font-bold text-sm text-slate-800">
-                      {paidInstallments} de {l.installmentsCount} cuotas (
-                      {l.frequency === "WEEKLY" ? "Semanales" : "Mensuales"})
+                      {paidInstallments} de {l.installmentsCount} cuotas ({getFrequencyLabel(l.frequency)})
                     </span>
                     <div className="w-32 bg-slate-100 rounded-full h-1.5 mt-1.5 overflow-hidden">
                       <div

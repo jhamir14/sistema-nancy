@@ -1,9 +1,12 @@
 "use server";
 
 import { prisma } from "@/lib/prisma";
+import { syncMonthlyLoanInterests } from "./loan-actions";
 
 export async function getDashboardMetrics() {
   try {
+    await syncMonthlyLoanInterests();
+
     const now = new Date();
     const startOfToday = new Date(now.getFullYear(), now.getMonth(), now.getDate());
     const startOfMonth = new Date(now.getFullYear(), now.getMonth(), 1);

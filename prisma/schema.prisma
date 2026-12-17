@@ -76,11 +76,12 @@ model Loan {
   loanCode           String        @unique // Ej: PRE-0001
   customerId         String
   customer           Customer      @relation(fields: [customerId], references: [id], onDelete: Restrict)
-  principalAmount    Float         // Monto de capital prestado
-  interestRate       Float         // Tasa de interés (%)
-  totalInterest      Float         // Ganancia en dinero por interés
-  totalAmount        Float         // Total a devolver (Capital + Intereses)
-  frequency          String        @default("WEEKLY") // DAILY, WEEKLY, BIWEEKLY, MONTHLY
+  principalAmount       Float         // Monto de capital prestado
+  interestRate          Float         // Tasa de interés mensual (%)
+  totalInterest         Float         // Ganancia en dinero por interés acumulado
+  totalAmount           Float         // Total a devolver (Capital + Intereses)
+  interestCyclesApplied Int           @default(1) // Ciclos de 30 días de interés aplicados
+  frequency             String        @default("WEEKLY") // DAILY, WEEKLY, BIWEEKLY, MONTHLY
   installmentsCount  Int           // Cantidad de cuotas
   disbursementDate   DateTime      @default(now())
   firstDueDate       DateTime

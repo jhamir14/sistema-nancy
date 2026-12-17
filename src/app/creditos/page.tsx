@@ -4,7 +4,7 @@ export const dynamic = "force-dynamic";
 import { getCustomers } from "@/actions/customer-actions";
 import { getShoeVariantsAvailable } from "@/actions/shoe-actions";
 import { NewShoeCreditModal } from "@/components/credits/NewShoeCreditModal";
-import { formatCurrency, formatDate } from "@/lib/utils";
+import { formatCurrency, formatDate, getFrequencyLabel } from "@/lib/utils";
 import { CreditCard, Footprints, Calendar, User, CheckCircle2, AlertCircle } from "lucide-react";
 import Link from "next/link";
 
@@ -28,7 +28,7 @@ export default async function CreditosPage() {
             <span>Créditos de Zapatillas</span>
           </h2>
           <p className="text-xs text-slate-500 mt-1">
-            Ventas de calzado con pago a plazos en cuotas Semanales o Mensuales.
+            Ventas de calzado con pago a plazos en cuotas Semanales, Quincenales o Mensuales.
           </p>
         </div>
 
@@ -60,7 +60,7 @@ export default async function CreditosPage() {
 
         <div className="bg-white p-4 rounded-xl border border-slate-200 shadow-xs">
           <span className="text-xs text-slate-500 font-semibold uppercase">Modalidad Autorizada</span>
-          <p className="text-base font-bold text-slate-800 mt-1">Cuotas Semanales y Mensuales</p>
+          <p className="text-base font-bold text-slate-800 mt-1">Semanales, Quincenales y Mensuales</p>
           <span className="text-[11px] text-slate-400 mt-0.5 block">Cronograma de pagos automático</span>
         </div>
       </div>
@@ -114,7 +114,8 @@ export default async function CreditosPage() {
                   <div className="flex items-center gap-2 text-sm font-bold text-slate-900">
                     <User className="w-4 h-4 text-slate-400" />
                     <span>
-                      {c.customer.firstName} {c.customer.lastName} ({c.customer.documentNumber})
+                      {c.customer.firstName} {c.customer.lastName}
+                      {c.customer.documentNumber ? ` (${c.customer.documentNumber})` : ""}
                     </span>
                     <span className="text-xs font-normal text-slate-500">• Tel: {c.customer.phone}</span>
                   </div>
@@ -153,8 +154,7 @@ export default async function CreditosPage() {
                   <div className="text-left md:text-right">
                     <span className="text-[11px] text-slate-400 block">Progreso de Cuotas</span>
                     <span className="font-bold text-sm text-slate-800">
-                      {paidInstallments} de {c.installmentsCount} cuotas (
-                      {c.frequency === "WEEKLY" ? "Semanales" : "Mensuales"})
+                      {paidInstallments} de {c.installmentsCount} cuotas ({getFrequencyLabel(c.frequency)})
                     </span>
                     <div className="w-32 bg-slate-100 rounded-full h-1.5 mt-1.5 overflow-hidden">
                       <div

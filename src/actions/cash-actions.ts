@@ -2,6 +2,7 @@
 
 import { prisma } from "@/lib/prisma";
 import { revalidatePath } from "next/cache";
+import { syncMonthlyLoanInterests } from "./loan-actions";
 
 export interface CreateManualTransactionInput {
   type: "INCOME" | "EXPENSE";
@@ -153,14 +154,13 @@ export async function getExportData(type: "customers_debt" | "inventory" | "paym
           });
 
           return {
-            documento: `${c.documentType}: ${c.documentNumber}`,
+            documento: `${c.documentType}: ${c.documentNumber || ""}`,
             cliente: `${c.firstName} ${c.lastName}`,
             telefono: c.phone,
             direccion: c.address,
             calificacion: c.creditScore,
             deudaActiva: totalDebt.toFixed(2),
             cuotasVencidas: overdueInstallments,
-            garante: c.guarantorName || "Sin garante",
           };
         })
         .filter((c) => Number(c.deudaActiva) > 0);
@@ -234,6 +234,8 @@ export async function getExportData(type: "customers_debt" | "inventory" | "paym
 
 export async function getDailyDueInstallments(targetDateStr?: string) {
   try {
+    await syncMonthlyLoanInterests();
+
     const baseDate = targetDateStr ? new Date(targetDateStr) : new Date();
     const startOfDay = new Date(baseDate.getFullYear(), baseDate.getMonth(), baseDate.getDate());
     const endOfDay = new Date(baseDate.getFullYear(), baseDate.getMonth(), baseDate.getDate(), 23, 59, 59, 999);

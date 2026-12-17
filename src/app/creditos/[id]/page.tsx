@@ -1,6 +1,6 @@
 import { getShoeCreditById } from "@/actions/credit-actions";
 import { AmortizationTable } from "@/components/installments/AmortizationTable";
-import { formatCurrency, formatDate, generateWhatsAppUrl } from "@/lib/utils";
+import { formatCurrency, formatDate, generateWhatsAppUrl, getFrequencyLabel } from "@/lib/utils";
 import {
   Footprints,
   User,
@@ -60,8 +60,8 @@ export default async function ShoeCreditDetailPage({
               </span>
             </div>
             <p className="text-xs text-slate-500 mt-0.5">
-              Entregado el {formatDate(credit.startDate)} • Modalidad:{" "}
-              {credit.frequency === "WEEKLY" ? "Cuotas Semanales" : "Cuotas Mensuales"}
+              Entregado el {formatDate(credit.startDate)} • Modalidad: Cuotas{" "}
+              {getFrequencyLabel(credit.frequency)}
             </p>
           </div>
         </div>
@@ -187,15 +187,8 @@ export default async function ShoeCreditDetailPage({
 
               <div>
                 <span className="text-slate-400 text-[11px] block">Dirección:</span>
-                <p className="text-slate-700 font-medium">{credit.customer.address}</p>
+                <p className="text-slate-700 font-medium">{credit.customer.address || "No especificada"}</p>
               </div>
-
-              {credit.notes && (
-                <div className="p-3 rounded-xl bg-slate-50 border border-slate-200">
-                  <span className="text-[10px] font-bold text-slate-500 uppercase block">Notas</span>
-                  <p className="text-slate-700 mt-0.5">{credit.notes}</p>
-                </div>
-              )}
             </div>
           </div>
         </div>

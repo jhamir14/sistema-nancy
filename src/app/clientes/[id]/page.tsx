@@ -1,7 +1,7 @@
 import { getCustomerById } from "@/actions/customer-actions";
 import { EditCustomerModal } from "@/components/customers/EditCustomerModal";
 import { CustomerWhatsAppButton } from "@/components/customers/CustomerWhatsAppButton";
-import { formatCurrency, formatDate, generateWhatsAppUrl } from "@/lib/utils";
+import { formatCurrency, formatDate, generateWhatsAppUrl, getFrequencyLabel } from "@/lib/utils";
 import { CREDIT_SCORE_LABELS, CreditScore } from "@/lib/types";
 import {
   User,
@@ -203,46 +203,9 @@ export default async function CustomerDetailPage({
               <span className="text-slate-400 block text-[11px]">Dirección:</span>
               <div className="flex items-start gap-1.5 text-slate-800 font-medium mt-0.5">
                 <MapPin className="w-4 h-4 text-slate-400 shrink-0 mt-0.5" />
-                <span>{customer.address}</span>
+                <span>{customer.address || "No especificada"}</span>
               </div>
-              {customer.referenceAddress && (
-                <p className="text-[11px] text-slate-500 mt-1 pl-5">
-                  Ref: {customer.referenceAddress}
-                </p>
-              )}
             </div>
-
-            {customer.workplace && (
-              <div>
-                <span className="text-slate-400 block text-[11px]">Lugar de Trabajo / Ocupación:</span>
-                <div className="flex items-center gap-1.5 text-slate-800 font-medium mt-0.5">
-                  <Briefcase className="w-4 h-4 text-slate-400 shrink-0" />
-                  <span>{customer.workplace}</span>
-                </div>
-              </div>
-            )}
-
-            {customer.guarantorName && (
-              <div className="p-3 rounded-xl bg-slate-50 border border-slate-200 space-y-1">
-                <span className="text-[11px] font-bold text-slate-700 flex items-center gap-1">
-                  <ShieldCheck className="w-3.5 h-3.5 text-emerald-600" />
-                  <span>Garante / Aval</span>
-                </span>
-                <p className="font-semibold text-slate-800">{customer.guarantorName}</p>
-                {customer.guarantorPhone && (
-                  <p className="text-slate-500 text-[11px]">Tel: {customer.guarantorPhone}</p>
-                )}
-              </div>
-            )}
-
-            {customer.notes && (
-              <div className="p-3 rounded-xl bg-amber-50 border border-amber-200">
-                <span className="text-[10px] font-bold text-amber-800 uppercase block">
-                  Notas Internas
-                </span>
-                <p className="text-slate-700 mt-0.5">{customer.notes}</p>
-              </div>
-            )}
           </div>
         </div>
 
@@ -364,19 +327,13 @@ export default async function CustomerDetailPage({
                             {isPaid ? "Liquidado" : "Activo"}
                           </span>
                           <span className="text-slate-400 text-[11px]">
-                            {l.frequency === "WEEKLY" ? "Semanal" : "Mensual"} • {l.interestRate}% interés
+                            {getFrequencyLabel(l.frequency)} • {l.interestRate}% mensual
                           </span>
                         </div>
                         <span className="font-bold text-slate-900">
                           {formatCurrency(l.totalAmount)}
                         </span>
                       </div>
-
-                      {l.collateral && (
-                        <p className="text-[11px] text-amber-800 bg-amber-50 px-2 py-0.5 rounded border border-amber-200 w-fit">
-                          Garantía: {l.collateral}
-                        </p>
-                      )}
 
                       <div className="flex items-center justify-between text-[11px] text-slate-500 pt-1">
                         <span>

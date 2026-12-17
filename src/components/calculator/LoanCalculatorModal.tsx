@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { formatCurrency, formatDate, calculateDueDates } from "@/lib/utils";
+import { formatCurrency, formatDate, calculateDueDates, calculateScheduledMonths } from "@/lib/utils";
 import { PaymentFrequency } from "@/lib/types";
 import { Calculator, X, Calendar, ArrowRight } from "lucide-react";
 
@@ -26,7 +26,8 @@ export function LoanCalculatorModal() {
   const numCount = Number(installmentsCount) || 1;
 
   if (type === "LOAN") {
-    totalProfit = (numAmount * numRate) / 100;
+    const scheduledMonths = calculateScheduledMonths(numCount, frequency);
+    totalProfit = ((numAmount * numRate) / 100) * scheduledMonths;
     totalAmount = numAmount + totalProfit;
     financedAmount = totalAmount;
   } else {
@@ -120,7 +121,7 @@ export function LoanCalculatorModal() {
                     />
                   </div>
                   <div>
-                    <label className="block font-semibold text-slate-700 mb-1">Tasa Interés (%)</label>
+                    <label className="block font-semibold text-slate-700 mb-1">Tasa Interés Mensual (%)</label>
                     <div className="flex gap-1.5">
                       <input
                         type="number"

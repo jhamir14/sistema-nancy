@@ -61,3 +61,24 @@ export function generateWhatsAppUrl(phone: string, message: string): string {
   const encodedMessage = encodeURIComponent(message);
   return `https://wa.me/${fullPhone}?text=${encodedMessage}`;
 }
+
+// Calcula cuántos periodos de 30 días (meses) abarca el cronograma inicial
+export function calculateScheduledMonths(
+  installmentsCount: number,
+  frequency: PaymentFrequency
+): number {
+  const count = Math.max(1, Number(installmentsCount) || 1);
+  if (frequency === "WEEKLY") {
+    return Math.max(1, Math.ceil((count * 7) / 30));
+  }
+  if (frequency === "BIWEEKLY") {
+    return Math.max(1, Math.ceil((count * 15) / 30));
+  }
+  return count;
+}
+
+export function getFrequencyLabel(frequency: string): string {
+  if (frequency === "WEEKLY") return "Semanales";
+  if (frequency === "BIWEEKLY") return "Quincenales";
+  return "Mensuales";
+}

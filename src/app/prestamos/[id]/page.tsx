@@ -1,14 +1,9 @@
 import { getLoanById } from "@/actions/loan-actions";
 import { AmortizationTable } from "@/components/installments/AmortizationTable";
-import { formatCurrency, formatDate, generateWhatsAppUrl } from "@/lib/utils";
+import { formatCurrency, formatDate, generateWhatsAppUrl, getFrequencyLabel } from "@/lib/utils";
 import {
-  Banknote,
   User,
   ArrowLeft,
-  Calendar,
-  ShieldCheck,
-  CheckCircle2,
-  AlertCircle,
   MessageCircle,
 } from "lucide-react";
 import Link from "next/link";
@@ -61,8 +56,8 @@ export default async function LoanDetailPage({
               </span>
             </div>
             <p className="text-xs text-slate-500 mt-0.5">
-              Desembolsado el {formatDate(loan.disbursementDate)} • Modalidad:{" "}
-              {loan.frequency === "WEEKLY" ? "Cuotas Semanales" : "Cuotas Mensuales"}
+              Desembolsado el {formatDate(loan.disbursementDate)} • Modalidad: Cuotas{" "}
+              {getFrequencyLabel(loan.frequency)}
             </p>
           </div>
         </div>
@@ -77,9 +72,13 @@ export default async function LoanDetailPage({
         </div>
 
         <div className="bg-white p-4 rounded-xl border border-slate-200 shadow-xs">
-          <span className="text-xs text-slate-500 font-semibold uppercase">Interés ({loan.interestRate}%)</span>
+          <span className="text-xs text-slate-500 font-semibold uppercase">
+            Interés ({loan.interestRate}% mensual)
+          </span>
           <p className="text-2xl font-black text-emerald-600 mt-1">{formatCurrency(loan.totalInterest)}</p>
-          <span className="text-[11px] text-slate-400 mt-0.5 block">Ganancia neta acordada</span>
+          <span className="text-[11px] text-slate-400 mt-0.5 block">
+            {loan.interestCyclesApplied} {loan.interestCyclesApplied === 1 ? "mes" : "meses"} (renovable cada 30 días)
+          </span>
         </div>
 
         <div className="bg-white p-4 rounded-xl border border-slate-200 shadow-xs">
@@ -150,25 +149,8 @@ export default async function LoanDetailPage({
 
             <div>
               <span className="text-slate-400 text-[11px] block">Dirección:</span>
-              <p className="text-slate-700 font-medium">{loan.customer.address}</p>
+              <p className="text-slate-700 font-medium">{loan.customer.address || "No especificada"}</p>
             </div>
-
-            {loan.collateral && (
-              <div className="p-3 rounded-xl bg-amber-50 border border-amber-200 space-y-1">
-                <span className="text-[11px] font-bold text-amber-900 flex items-center gap-1">
-                  <ShieldCheck className="w-3.5 h-3.5 text-amber-600" />
-                  <span>Prenda o Garantía en Custodia</span>
-                </span>
-                <p className="text-slate-800 font-medium">{loan.collateral}</p>
-              </div>
-            )}
-
-            {loan.notes && (
-              <div className="p-3 rounded-xl bg-slate-50 border border-slate-200">
-                <span className="text-[10px] font-bold text-slate-500 uppercase block">Notas</span>
-                <p className="text-slate-700 mt-0.5">{loan.notes}</p>
-              </div>
-            )}
           </div>
         </div>
 

@@ -141,7 +141,7 @@ export async function createShoeCredit(data: CreateShoeCreditInput) {
     const creditCode = `CRZ-${String(count + 1).padStart(4, "0")}`;
 
     // Fechas de vencimiento
-    const start = new Date(data.startDate || new Date());
+    const start = data.startDate ? new Date(`${data.startDate}T12:00:00`) : new Date();
     const dueDates = calculateDueDates(start, data.installmentsCount, data.frequency);
 
     const credit = await prisma.$transaction(async (tx) => {

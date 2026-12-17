@@ -210,7 +210,7 @@ export default async function ClientesPage({
                   <tr>
                     <th className="py-3.5 px-4">Cliente / Documento</th>
                     <th className="py-3.5 px-4">Contacto</th>
-                    <th className="py-3.5 px-4">Dirección & Garante</th>
+                    <th className="py-3.5 px-4">Dirección</th>
                     <th className="py-3.5 px-4">Calificación</th>
                     <th className="py-3.5 px-4">Deuda Activa</th>
                     <th className="py-3.5 px-4 text-right">Acciones Rápidas</th>
@@ -261,14 +261,8 @@ export default async function ClientesPage({
                         <td className="py-3 px-4 max-w-xs">
                           <div className="flex items-start gap-1 text-slate-700 truncate">
                             <MapPin className="w-3.5 h-3.5 text-slate-400 shrink-0 mt-0.5" />
-                            <span className="truncate">{c.address}</span>
+                            <span className="truncate">{c.address || "No especificada"}</span>
                           </div>
-                          {c.guarantorName && (
-                            <div className="text-[11px] text-slate-500 mt-0.5">
-                              Garante: <strong className="text-slate-700">{c.guarantorName}</strong>
-                              {c.guarantorPhone && ` (${c.guarantorPhone})`}
-                            </div>
-                          )}
                         </td>
 
                         <td className="py-3 px-4">
